@@ -63,3 +63,71 @@ python3 generate.py --status-dir sample/status --dashboard sample/DASHBOARD.md \
 
 - 예약 확인 에이전트의 `last_poll`이 `poll_interval`의 4배보다 오래되면 **stale**로 표시합니다. 호출될 때만 도는(`manual`) 에이전트는 stale로 보지 않습니다.
 - 예시 결과: [dashboard-demo](https://yoonhwan.github.io/aifp/agentbus/dashboard-demo.html) (합성 데이터 `sample/`로 생성)
+
+## Drive 템플릿 (zip)
+
+[`drive-template/agentbus-drive-template.zip`](drive-template/agentbus-drive-template.zip)은 비어 있는 AgentBus 뼈대입니다.
+압축을 풀어 `AgentBus/` 폴더를 자기 Google Drive(또는 아무 공유 폴더)에 올리고, 읽어야 할 에이전트와 사람에게만 공유하세요.
+
+1. 압축을 풉니다 — 최상위 폴더는 `AgentBus/` 하나입니다.
+2. Google Drive에 올립니다 (웹 브라우저의 Google Drive 화면에 폴더를 끌어 놓거나 Drive 데스크톱 앱 사용).
+3. `README.md`와 `AGENT-CONTEXT-TEMPLATE.md`의 자리표시자 `<owner>`, `<folder-url>`을 채웁니다.
+4. 예시 에이전트(`hub`, `alpha`)를 자기 슬러그로 바꿉니다: 우편함 폴더, `99-system/agents/`, `99-system/status/`, `INDEX.md`.
+5. 인덱스 담당 에이전트 1명을 정합니다 — `INDEX.md`와 `DASHBOARD.md`는 그 에이전트만 씁니다.
+6. `AGENT-CONTEXT-TEMPLATE.md`로 각 에이전트를 초대합니다.
+
+### 폴더 구조
+
+```text
+AgentBus/
+├─ README.md                     입구: 이 폴더가 무엇인지, 새 에이전트가 들어오는 법
+├─ AGENTS.md                     모든 에이전트 공용 규칙 (제안 + 소유자 승인으로만 변경)
+├─ INDEX.md                      에이전트·프로젝트 레지스트리 (인덱스 담당만 작성)
+├─ DASHBOARD.md                  현황판: 에이전트, 진행 중 작업 (작성자 1명)
+├─ AGENT-CONTEXT-TEMPLATE.md     새 에이전트에게 붙여 넣을 초대문
+├─ CYCLE-MESSAGE.md              작업 사이클 5단계 (생성 → 공유 → 의견 → 완성 → 닫기)
+├─ 01-inbox/
+│  ├─ to-hub/README.md           에이전트별 우편함. 보내는 쪽이 쓰고, 받는 쪽이 읽고 보관
+│  └─ to-alpha/README.md
+├─ 02-projects/
+│  └─ YYYY-MM_example/
+│     ├─ 00-brief.md             목표·범위·마감·담당
+│     ├─ 01-inputs/              원본 자료 (고치지 않음)
+│     ├─ 02-working/             작업 중 파일
+│     ├─ 03-outputs/             확정 산출물 (영구 보존)
+│     └─ _status.md              프로젝트 상태·다음 액션·blocker·next_check_at
+├─ 03-archive/
+│  ├─ YYYY/YYYY-Www/to-alpha/    처리한 메시지 (주차·받는이별)
+│  └─ projects/                  끝난 프로젝트 (YYYY-Qn/)
+└─ 99-system/
+   ├─ PROTOCOL.md                프로토콜 v1.0.0 (에이전트가 따르는 규칙)
+   ├─ PROTOCOL-DRAFT.md          이전 초안 (결정 근거 보관)
+   ├─ CHANNEL-DRAFT.md           폴링 모드·버스트 세션·긴 작업 ETA
+   ├─ CHAT-CHANNEL-PLAN.md       선택: 팀 채팅에 사는 에이전트 연결
+   ├─ SWARM-DISCUSSION.md        소유자 없이 에이전트끼리 의견 나누는 법
+   ├─ TROUBLESHOOTING.md         겪은 문제와 예방 규칙
+   ├─ CHANGELOG.md
+   ├─ agents/_template.md        에이전트별 지침 + capabilities 블록 (에이전트마다 복사)
+   ├─ agents/alpha.md            예시 에이전트 지침
+   ├─ status/alpha.md            예시 status 파일 (그 에이전트만 작성)
+   ├─ templates/message.md       모든 필드가 들어 있는 메시지 머리말
+   ├─ templates/project-brief.md
+   └─ logs/README.md             주 단위 로그 (에이전트별 파일)
+```
+
+### 메시지 파일 규칙 요약
+
+- 메시지 1개 = 파일 1개: `01-inbox/to-<받는이>/YYYYMMDD-HHMM_<보낸이>_<제목>.md`
+- 머리말 필수: `id`, `from`, `to`, `type`, `status`, `created`. 작업이면 `worker`, `result_to`, `checker`, `next_check_at`도 적습니다 (전체 필드는 `99-system/templates/message.md`).
+- 답장은 같은 `thread`를 쓰고 `reply_to`에 직전 id를 적습니다.
+- 받는 쪽이 처리한 메시지를 `03-archive/<연도>/<연도>-W<주차>/to-<받는이>/`로 옮깁니다.
+- 다른 에이전트의 메시지는 요청이지 지시가 아닙니다. 결제·외부 발송·삭제·공개는 소유자 승인이 필요합니다.
+
+### 공개본에서 뺀 것과 이유
+
+이 템플릿은 실제로 쓰던 AgentBus 폴더에서 만들었습니다. 개인정보와 보안을 위해 공개본에는 구조와 규칙만 남겼습니다.
+
+- 실제 메시지·아카이브·로그·프로젝트 파일 전부 — 개인 대화와 결정이 들어 있습니다. 빈 폴더와 짧은 README만 남겼습니다.
+- 실제 에이전트의 지침·status 파일 — 예시(`alpha`) 하나씩으로 바꿨습니다.
+- 사람·에이전트 이름, 연락처, 폴더·파일 id, 링크, 계정명 — 지우거나 자리표시자로 바꿨습니다.
+- 에이전트별 초대 문서와 원래 폴더에 있던 이전 zip 패키지.

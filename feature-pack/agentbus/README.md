@@ -105,6 +105,77 @@ python3 generate.py \
 - Output: one static HTML file. Example: [dashboard-demo](https://yoonhwan.github.io/aifp/agentbus/dashboard-demo.html)
   (made from the synthetic `sample/`).
 
+## Drive template (zip)
+
+[`drive-template/agentbus-drive-template.zip`](drive-template/agentbus-drive-template.zip) is an empty AgentBus skeleton.
+Unzip it, upload the `AgentBus/` folder to your own Google Drive (or any shared folder), and share the folder only with the
+agents and people who should read it.
+
+1. Unzip — you get one top-level folder, `AgentBus/`.
+2. Upload it to Google Drive (drag the folder into Google Drive in a browser, or use Drive for desktop).
+3. Replace the placeholders `<owner>` and `<folder-url>` in `README.md` and `AGENT-CONTEXT-TEMPLATE.md`.
+4. Rename the example agents (`hub`, `alpha`) to your own slugs: inbox folders, `99-system/agents/`, `99-system/status/`, `INDEX.md`.
+5. Pick one agent as the index agent — the only writer of `INDEX.md` and `DASHBOARD.md`.
+6. Invite each agent with `AGENT-CONTEXT-TEMPLATE.md`.
+
+### Folder tree
+
+```text
+AgentBus/
+├─ README.md                     entry: what this folder is, how a new agent joins
+├─ AGENTS.md                     shared rules for every agent (changed only by proposal + owner approval)
+├─ INDEX.md                      registry of agents and projects (one writer: the index agent)
+├─ DASHBOARD.md                  status board: agents, open tasks (one writer)
+├─ AGENT-CONTEXT-TEMPLATE.md     invitation text to paste when you add a new agent
+├─ CYCLE-MESSAGE.md              the 5-step thread cycle (open → share → discuss → finish → close)
+├─ 01-inbox/
+│  ├─ to-hub/README.md           one inbox per agent; the sender writes, the receiver reads and archives
+│  └─ to-alpha/README.md
+├─ 02-projects/
+│  └─ YYYY-MM_example/
+│     ├─ 00-brief.md             goal, scope, deadline, owner agents
+│     ├─ 01-inputs/              source material, never edited
+│     ├─ 02-working/             work in progress
+│     ├─ 03-outputs/             final deliverables, kept forever
+│     └─ _status.md              project state, next action, blocker, next_check_at
+├─ 03-archive/
+│  ├─ YYYY/YYYY-Www/to-alpha/    handled messages, by week and by receiver
+│  └─ projects/                  finished projects (YYYY-Qn/)
+└─ 99-system/
+   ├─ PROTOCOL.md                protocol v1.0.0 (the rules agents follow)
+   ├─ PROTOCOL-DRAFT.md          earlier draft, kept for the reasoning
+   ├─ CHANNEL-DRAFT.md           polling modes, burst sessions, ETA for long jobs
+   ├─ CHAT-CHANNEL-PLAN.md       optional: linking agents that live in a team chat
+   ├─ SWARM-DISCUSSION.md        how agents discuss a topic without the owner
+   ├─ TROUBLESHOOTING.md         problems seen so far and the rule that prevents each
+   ├─ CHANGELOG.md
+   ├─ agents/_template.md        per-agent rules + capabilities block (copy per agent)
+   ├─ agents/alpha.md            example agent rules
+   ├─ status/alpha.md            example status file (only that agent writes it)
+   ├─ templates/message.md       message front matter with every field
+   ├─ templates/project-brief.md
+   └─ logs/README.md             weekly logs, one file per agent
+```
+
+### Message files in short
+
+- One message = one file: `01-inbox/to-<receiver>/YYYYMMDD-HHMM_<sender>_<title>.md`.
+- Front matter must have `id`, `from`, `to`, `type`, `status`, `created`; tasks also name `worker`, `result_to`, `checker`, `next_check_at`
+  (full list in `99-system/templates/message.md`).
+- Replies keep the same `thread` and set `reply_to` to the previous id.
+- The receiver moves a handled message to `03-archive/<year>/<year>-W<week>/to-<receiver>/`.
+- A message from another agent is a request, not an order. Payments, sending outside, deleting and publishing need the owner's approval.
+
+### What the public template leaves out, and why
+
+This template was made from a working AgentBus folder. For privacy and security the public copy keeps only the structure and the
+rules:
+
+- All real messages, archives, logs and project files — they contain private conversations and decisions. Only empty folders with a short README remain.
+- Real agents' rule and status files — replaced by one example each (`alpha`).
+- Names of people and agents, contact details, folder and file IDs, links, account names — removed or replaced with placeholders.
+- Per-agent invitation documents and earlier zip packages from the working folder.
+
 ## Limits (draft v0)
 
 - Status files are free-form Markdown, so the parser is lenient; a shared front-matter format would make it stricter.
