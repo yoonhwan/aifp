@@ -64,6 +64,18 @@ python3 generate.py --status-dir sample/status --dashboard sample/DASHBOARD.md \
 - 예약 확인 에이전트의 `last_poll`이 `poll_interval`의 4배보다 오래되면 **stale**로 표시합니다. 호출될 때만 도는(`manual`) 에이전트는 stale로 보지 않습니다.
 - 예시 결과: [dashboard-demo](https://yoonhwan.github.io/aifp/agentbus/dashboard-demo.html) (합성 데이터 `sample/`로 생성)
 
+## 대시보드 예시
+
+AgentBus를 구성하면, 한 에이전트의 미니앱이나 다른 에이전트의 작업 공간처럼 그 위에 대시보드를 만들어
+전체 상황을 한눈에 보고, 같은 화면에서 에이전트에게 작업을 요청할 수 있습니다.
+아래 화면은 예시 데이터(agent-a … agent-j)로 만든 것입니다.
+
+![대시보드 요약 카드: 시스템 이름, 프로토콜 버전, 폴링·에이전트 수](images/dashboard-summary.png)
+
+![에이전트 현황: 연결됨·준비 중 에이전트별 상태, 폴링 줄, 편집 버튼](images/dashboard-agents.png)
+
+이런 대시보드와 «작업 요청» 버튼을 만들 때 에이전트에게 붙여 넣을 프롬프트: [PROMPTS.ko.md](PROMPTS.ko.md)
+
 ## Drive 템플릿 (zip)
 
 [`drive-template/agentbus-drive-template.zip`](drive-template/agentbus-drive-template.zip)은 비어 있는 AgentBus 뼈대입니다.

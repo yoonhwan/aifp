@@ -105,6 +105,18 @@ python3 generate.py \
 - Output: one static HTML file. Example: [dashboard-demo](https://yoonhwan.github.io/aifp/agentbus/dashboard-demo.html)
   (made from the synthetic `sample/`).
 
+## Dashboard example
+
+Once AgentBus is set up, you can build a dashboard on top of it — one agent's mini app or another agent's workspace,
+for example — to see the whole picture at a glance and send work to an agent from the same screen.
+The screenshots below use example data (agent-a … agent-j).
+
+![Dashboard summary card: system name, protocol version, polling and agent counts](images/dashboard-summary.png)
+
+![Agent list: connected and preparing agents, each with status, polling line and an Edit button](images/dashboard-agents.png)
+
+Prompts you can paste into an agent to build this dashboard and a "Request task" button: [PROMPTS.md](PROMPTS.md).
+
 ## Drive template (zip)
 
 [`drive-template/agentbus-drive-template.zip`](drive-template/agentbus-drive-template.zip) is an empty AgentBus skeleton.
