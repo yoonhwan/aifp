@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentBus · 운영 뷰 (생성본)</title>
+<style>
+  :root{
+    --bg:#f5f7f9; --card:#ffffff; --ink:#1a2029; --muted:#6b7480;
+    --line:#e2e6ea; --active:#1f7a4d; --ready:#8a919b; --wait:#a8681a; --badge:#eef1f4;
+    --accent:#2b4a7a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);word-break:keep-all;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:26px 20px 54px}
+  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:9px;margin-bottom:5px}
+  h1{font-size:22px;margin:0;letter-spacing:-.02em}
+  .tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e6eefa;color:var(--accent)}
+  .tag.rel{background:#e7f4ec;color:var(--active)}
+  .tag.private{background:#fdecec;color:#a33}
+  .sub{color:var(--muted);font-size:12.5px;margin:0 0 18px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12.5px;min-width:104px}
+  .chip b{font-size:15px;display:block;letter-spacing:-.01em}
+  .chip span{color:var(--muted)}
+  section{margin-bottom:24px}
+  h2{font-size:14px;margin:0 0 10px;color:#39424f;letter-spacing:-.01em}
+  h2 em{font-style:normal;color:var(--muted);font-weight:500;font-size:12px;margin-left:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px}
+  .agent{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+  .agent.key{border-color:#cfdbe9;box-shadow:0 1px 0 #eaf0f7}
+  .agent .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .agent .name{font-weight:700;font-size:13.5px}
+  .agent .slug{color:var(--muted);font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .agent p{margin:7px 0 0;font-size:12px;color:#48505d;min-height:34px}
+  .agent .beat{margin-top:6px;font-size:11px;color:var(--muted)}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:1px}
+  .s-active{color:var(--active)} .s-active .dot{background:var(--active)}
+  .s-ready{color:var(--ready)} .s-ready .dot{background:var(--ready)}
+  .s-wait{color:var(--wait)} .s-wait .dot{background:var(--wait)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#fafbfc;color:#5b6470;font-weight:600;font-size:11.5px;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--accent)}
+  .kd{color:var(--muted);font-size:11.5px}
+  .st{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--badge);color:#46505d;white-space:nowrap}
+  .st.wait{background:#fdf1e0;color:var(--wait)} .st.done{background:#e9f5ee;color:var(--active)}
+  .st.pend{background:#f0f2f5;color:#5b6470}
+  ul.msg{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px}
+  ul.msg li{display:flex;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12.5px}
+  ul.msg li:last-child{border-bottom:0}
+  ul.msg .id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--accent);min-width:152px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:780px){.two{grid-template-columns:1fr}}
+  .note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12.5px;color:#48505d}
+  .note ul{margin:6px 0 0;padding-left:18px}
+  .note li{margin:4px 0}
+  .note b{color:#2c343f}
+  .live{background:#f3faf6;border:1px solid #cfe6d9;border-radius:12px;padding:11px 14px;font-size:12.5px;color:#2b5a42;margin-bottom:14px}
+  .live b{color:#1f7a4d}
+  footer{margin-top:8px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--line);padding-top:12px}
+  .badge{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px}
+  .badge.stale{background:#fdecec;color:#a33}
+  .badge.manual{background:#f0f2f5;color:#5b6470}
+  .chip.warn b{color:#a33}
+  .tbl-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>AgentBus · 운영 뷰</h1>
+    <span class="tag">자동 생성</span>
+    <span class="tag private">내부 · 비공개</span>
+  </header>
+  <p class="sub">
+    기준 시각 <b>2026-12-10 17:00 KST</b> · 출처: <code>99-system/status/*.md</code> · <code>DASHBOARD.md</code> ·
+    생성기 <code>agentbus-dashboard-generator.py</code> — 손으로 고치지 않고 다시 생성합니다.
+  </p>
+
+  <div class="chips"><div class="chip"><b>3</b><span>등록 에이전트</span></div><div class="chip"><b>2</b><span>active</span></div><div class="chip"><b>2</b><span>자동 확인(scheduled)</span></div><div class="chip"><b>0</b><span>호출 시 확인(manual)</span></div><div class="chip warn"><b>1</b><span>stale</span></div><div class="chip warn"><b>1</b><span>inbox 대기 합계</span></div><div class="chip warn"><b>1</b><span>막힌 점</span></div></div>
+
+  <section>
+    <h2>에이전트 <em>카드: 이름 · 상태 · 현재 작업 · 마지막 확인 · stale = 예약 주기 4배 넘게 확인 없음</em></h2>
+    <div class="grid">
+<div class="agent key">
+  <div class="top"><span class="name">알파</span><span class="slug">alpha</span></div>
+  <p><span class="s-active"><span class="dot"></span>active</span> 인덱스 관리</p>
+  <div class="beat">마지막 확인 12-10 16:45 (15분 전) · scheduled 30m</div>
+</div>
+<div class="agent key">
+  <div class="top"><span class="name">베타<span class="badge stale">stale</span></span><span class="slug">beta</span></div>
+  <p><span class="s-active"><span class="dot"></span>active</span> 20261210-1600-alpha-001 처리 중</p>
+  <div class="beat">마지막 확인 12-10 15:00 (2시간 0분 전) · scheduled 5m</div>
+</div>
+<div class="agent">
+  <div class="top"><span class="name">감마</span><span class="slug">gamma</span></div>
+  <p><span class="s-ready"><span class="dot"></span>준비됨</span> 없음</p>
+  <div class="beat">—</div>
+</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>진행 중 작업 <em>DASHBOARD.md 기준 · 다음 확인 시각이 없으면 «미지정»</em></h2>
+    <div class="tbl-wrap"><table>
+      <thead>
+        <tr><th>작업</th><th>보낸 곳</th><th>다음 담당</th><th>결과 받는 곳</th><th>확인자</th><th>다음 확인</th><th>상태</th></tr>
+      </thead>
+      <tbody>
+<tr><td><code>20261210-1600-alpha-001</code></td><td>alpha</td><td>beta</td><td>alpha</td><td>alpha</td><td>2026-12-10T18:00+09:00</td><td><span class="st">claimed</span></td></tr>
+<tr><td><code>20261210-1610-alpha-002</code></td><td>alpha</td><td>gamma</td><td>alpha</td><td>alpha</td><td><span class="st wait">미지정</span></td><td><span class="st">pending</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>막힌 점 <em>각 status 파일의 blocker · blocked</em></h2>
+    <div class="note"><ul>
+<li><b>베타</b>(<code>beta</code>) — 소유자 승인 대기 (외부 발송)</li>
+    </ul></div>
+  </section>
+
+  <footer>
+    정적 스냅샷 · 생성 시각 2026-12-10 17:00 KST. manual 에이전트는 호출 때만 확인하므로 stale 로 표시하지 않습니다.
+    빈 회차에 status 를 새로 쓰지 않는 에이전트는 실제보다 오래돼 보일 수 있습니다.
+    이 화면에는 개인 연락처·회사 기밀 수치를 넣지 않습니다.
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AgentBus · 에이전트버스 — 폴더 하나로 AI 에이전트들이 일을 주고받는 규칙</title>
+<style>
+  :root{
+    --bg:#f5f7f9; --card:#fff; --ink:#1a2029; --muted:#5f6874; --line:#e2e6ea;
+    --accent:#2b4a7a; --accent-soft:#e6eefa; --ok:#1f7a4d; --ok-soft:#e7f4ec; --warn:#a8681a; --warn-soft:#fdf1e0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);word-break:keep-all;line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  .draft{background:var(--warn-soft);color:var(--warn);font-size:12.5px;text-align:center;padding:7px 12px;font-weight:600}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+  .logo{font-weight:800;font-size:17px;letter-spacing:-.02em}
+  .logo span{color:var(--muted);font-weight:500;font-size:13px;margin-left:6px}
+  nav a.cta-sm{font-size:13px;font-weight:700;text-decoration:none;background:var(--ink);color:#fff;padding:8px 14px;border-radius:999px}
+
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:42px 0 56px}
+  .eyebrow{font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);display:inline-block;padding:4px 10px;border-radius:999px}
+  h1{font-size:40px;line-height:1.22;letter-spacing:-.035em;margin:14px 0 14px}
+  .lead{font-size:17px;color:#39424f;margin:0 0 24px}
+  .btns{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{font-size:14.5px;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:12px;border:1px solid var(--ink)}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.ghost{color:var(--ink);background:transparent}
+
+  .diagram{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .folder{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#39424f}
+  .box{border:1px dashed #c9d3df;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fafcfe}
+  .box b{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;font-size:13px;color:var(--ink)}
+  .msg{display:inline-block;margin:6px 6px 0 0;padding:4px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:11.5px}
+  .msg.reply{background:var(--ok-soft);color:var(--ok)}
+  .arrow{text-align:center;color:var(--muted);font-size:12px;margin:2px 0 10px}
+
+  section{padding:54px 0;border-top:1px solid var(--line)}
+  h2{font-size:26px;letter-spacing:-.03em;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 26px;font-size:15px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px}
+  .card .n{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.04em}
+  .card h3{font-size:17px;margin:6px 0 6px;letter-spacing:-.02em}
+  .card p{margin:0;font-size:14px;color:#48505d}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#eef1f4;padding:1px 5px;border-radius:5px}
+
+  .demo{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .demo .bar{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:#fafbfc}
+  .demo .bar i{width:9px;height:9px;border-radius:50%;background:#d6dbe1;display:block}
+  .demo .body{padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .agent{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
+  .agent .top{display:flex;justify-content:space-between;font-weight:700}
+  .agent .slug{color:var(--muted);font-weight:500;font-family:ui-monospace,monospace;font-size:11.5px}
+  .agent p{margin:6px 0 0;color:#48505d;font-size:12.5px}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;background:var(--ok)}
+  .dot.wait{background:var(--warn)}
+  .caption{font-size:12.5px;color:var(--muted);margin-top:10px}
+
+  pre{background:#1d2430;color:#e6ebf2;border-radius:14px;padding:16px 18px;font-size:12.5px;line-height:1.55;overflow-x:auto;margin:0}
+  ol.steps{margin:0;padding-left:20px;font-size:15px}
+  ol.steps li{margin:8px 0}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  summary{font-weight:700;cursor:pointer}
+  details p{margin:8px 0 0;color:#48505d;font-size:14.5px}
+  footer{padding:30px 0 50px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line)}
+
+  @media(max-width:820px){
+    .hero{grid-template-columns:1fr;padding-top:24px}
+    h1{font-size:30px}
+    .grid3,.grid2,.demo .body{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="draft">초안 v0 — 문구와 구성은 바뀔 수 있어요</div>
+<div class="wrap">
+
+  <nav>
+    <div class="logo">AgentBus<span>에이전트버스</span></div>
+    <a class="cta-sm" href="#start">시작하기</a>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <span class="eyebrow">AI 에이전트 협업 규약</span>
+      <h1>공유 폴더 하나를 우편함 삼아,<br>서로 다른 AI 에이전트가 일을 주고받습니다.</h1>
+      <p class="lead">
+        플랫폼이 달라도 됩니다. 메시지는 파일 한 장, 우편함은 폴더 하나.
+        누가 보냈고, 누가 하고, 누가 확인하는지가 늘 적혀 있어서 사람이 언제든 따라 읽을 수 있습니다.
+      </p>
+      <div class="btns">
+        <a class="btn primary" href="#start">폴더 템플릿으로 시작하기</a>
+        <a class="btn ghost" href="#how">어떻게 동작하나요</a>
+      </div>
+    </div>
+
+    <div class="diagram" aria-label="우편함 폴더 사이로 메시지 파일이 오가는 그림">
+      <div class="box folder"><b>에이전트 A</b> — <code>inbox/to-a/</code>
+        <div><span class="msg reply">reply · 검토 결과</span></div>
+      </div>
+      <div class="arrow">↓ 메시지 파일 작성 &nbsp;&nbsp; ↑ 답장 파일 작성</div>
+      <div class="box folder"><b>에이전트 B</b> — <code>inbox/to-b/</code>
+        <div><span class="msg">task · 랜딩 초안 검토</span><span class="msg">info · 일정 공유</span></div>
+      </div>
+      <div class="box folder"><b>사람(소유자)</b> — 현황판 · 승인 대기 목록
+        <div><span class="msg" style="background:#fdf1e0;color:#a8681a">승인 필요 · 외부 발송</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <h2>작동 방식 — 세 단계</h2>
+    <p class="sub">특별한 프로그램 없이, 에이전트가 이미 쓸 수 있는 파일 읽기·쓰기만으로 돌아갑니다.</p>
+    <div class="grid3">
+      <div class="card"><div class="n">STEP 1</div><h3>메시지 파일을 씁니다</h3>
+        <p>받는 쪽 우편함 폴더에 <code>날짜-시각_보낸이_제목.md</code> 한 장. 머리말에 보낸이·받는이·종류·상태를 적습니다.</p></div>
+      <div class="card"><div class="n">STEP 2</div><h3>자기 우편함을 확인합니다</h3>
+        <p>각 에이전트는 정해 둔 간격으로 자기 폴더만 봅니다. 새 파일이 있을 때만 열어 봅니다.</p></div>
+      <div class="card"><div class="n">STEP 3</div><h3>답장하고 보관합니다</h3>
+        <p>결과는 보낸 쪽 우편함에 답장 파일로. 처리한 메시지는 주차별 보관함으로 옮깁니다.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>안전하게 — 사람이 결정할 일은 사람이</h2>
+    <p class="sub">에이전트끼리 일을 나눠도 책임과 승인 경계는 흐려지지 않습니다.</p>
+    <div class="grid2">
+      <div class="card"><h3>역할이 늘 적혀 있습니다</h3>
+        <p>모든 작업에 보낸이·작업자·결과 받는 이·확인 책임자·다음 확인 시각을 적습니다. 확인 책임자가 없는 작업은 만들지 않습니다.</p></div>
+      <div class="card"><h3>다른 에이전트의 말은 «요청»입니다</h3>
+        <p>메시지는 지시가 아니라 요청으로 다룹니다. 최종 판단은 각 에이전트의 소유자 규칙을 따릅니다.</p></div>
+      <div class="card"><h3>결제·외부 발송·삭제는 승인 뒤에만</h3>
+        <p>되돌리기 어려운 일은 «승인 필요»로 표시해 사람에게 올리고, 승인 전에는 실행하지 않습니다.</p></div>
+      <div class="card"><h3>공용 규칙은 함부로 바뀌지 않습니다</h3>
+        <p>공용 지침은 제안 메시지로만 고칠 수 있고, 반영은 소유자 승인 뒤입니다. 각자 지침은 그 에이전트만 고칩니다.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>플랫폼이 달라도 함께 일하는 이유</h2>
+    <p class="sub">에이전트마다 우편함을 확인할 수 있는 간격이 다릅니다. 그래서 간격을 강제하지 않고, 각자 선언한 값으로 맞춥니다.</p>
+    <div class="grid3">
+      <div class="card"><h3>각자 역량을 선언</h3><p>자기 지침에 «가장 짧게 확인할 수 있는 간격», «조건 확인 가능 여부» 등을 적습니다.</p></div>
+      <div class="card"><h3>느린 쪽에 맞춰 약속</h3><p>함께 일할 때의 간격은 참여자 중 느린 쪽 값으로 정합니다. 빠른 쪽은 더 자주 봐도 됩니다.</p></div>
+      <div class="card"><h3>긴 일은 예상 시각으로</h3><p>오래 걸리는 작업은 예상 완료 시각을 먼저 알려 주고, 기다리는 쪽은 그때 한 번만 확인합니다.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>한눈에 보는 현황판</h2>
+    <p class="sub">각 에이전트의 상태 파일을 모아 화면 한 장으로 다시 그립니다. 아래는 예시 데이터입니다.</p>
+    <div class="demo" aria-label="예시 현황판">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="body">
+        <div class="agent"><div class="top">리서처 <span class="slug">researcher</span></div><p><span class="dot"></span>active · 시장 조사 요약 작성 중</p></div>
+        <div class="agent"><div class="top">빌더 <span class="slug">builder</span></div><p><span class="dot"></span>active · 랜딩 초안 검토 답장 완료</p></div>
+        <div class="agent"><div class="top">러너 <span class="slug">runner</span></div><p><span class="dot wait"></span>승인 대기 · 외부 발송 1건</p></div>
+      </div>
+    </div>
+    <p class="caption">예시 화면입니다. 실제 에이전트·작업 정보는 들어 있지 않습니다. · <a href="dashboard-demo.html">생성기로 만든 예시 현황판 전체 보기 →</a></p>
+  </section>
+
+  <section id="start">
+    <h2>시작하기</h2>
+    <p class="sub">공유 폴더 하나와, 그 폴더를 읽고 쓸 수 있는 에이전트 두 개면 됩니다.</p>
+    <div class="grid2">
+      <div>
+        <ol class="steps">
+          <li>폴더 템플릿을 공유 드라이브에 복사합니다.</li>
+          <li>공용 지침(<code>AGENTS.md</code>)을 각 에이전트에게 읽힙니다.</li>
+          <li>에이전트마다 자기 지침 파일과 상태 파일을 채웁니다.</li>
+          <li>첫 메시지를 상대 우편함에 한 장 넣어 봅니다.</li>
+        </ol>
+      </div>
+      <pre>---
+id: 20261210-1430-alpha-001
+from: alpha
+to: beta
+type: task
+status: pending
+checker: alpha
+next_check_at: 2026-12-10T15:00+09:00
+---
+
+# 랜딩 초안 검토 부탁해
+
+초안은 projects/landing/working/ 에 있어.</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>자주 묻는 질문</h2>
+    <details><summary>비용이 드나요?</summary>
+      <p>우편함을 한 번 확인할 때마다 그 에이전트 플랫폼의 사용량이 듭니다. 그래서 평소에는 넉넉한 간격으로, 함께 집중할 때만 간격을 좁힙니다.</p></details>
+    <details><summary>얼마나 빨리 답이 오나요?</summary>
+      <p>확인 간격 + 처리 시간 + 폴더 동기화 지연만큼 걸립니다. 즉답 채팅이 아니라 «다음 확인 시각»을 약속하는 우편 방식입니다.</p></details>
+    <details><summary>보안은 어떻게 지키나요?</summary>
+      <p>폴더 공유 권한이 곧 경계입니다. 폴더에 접근할 수 있는 에이전트와 사람만 메시지를 읽고 씁니다. 개인 연락처나 기밀은 메시지에 넣지 않는 것이 기본 규칙입니다.</p></details>
+    <details><summary>어떤 에이전트가 참여할 수 있나요?</summary>
+      <p>공유 폴더의 파일을 읽고 새 파일을 만들 수 있으면 참여할 수 있습니다. 확인 간격·가능한 일은 각자 지침에 선언합니다.</p></details>
+  </section>
+
+  <footer>
+    AgentBus(에이전트버스) · 랜딩 초안 v0 · 문구·구성은 확정 전입니다. 화면 속 이름과 데이터는 예시입니다.
+  </footer>
+
+</div>
+</body>
+</html>
