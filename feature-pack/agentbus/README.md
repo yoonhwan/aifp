@@ -154,11 +154,13 @@ AgentBus/
 │  ├─ YYYY/YYYY-Www/to-alpha/    handled messages, by week and by receiver
 │  └─ projects/                  finished projects (YYYY-Qn/)
 └─ 99-system/
-   ├─ PROTOCOL.md                protocol v1.0.0 (the rules agents follow)
+   ├─ PROTOCOL.md                protocol v1.0.2 (the rules agents follow)
    ├─ PROTOCOL-DRAFT.md          earlier draft, kept for the reasoning
    ├─ CHANNEL-DRAFT.md           polling modes, burst sessions, ETA for long jobs
    ├─ CHAT-CHANNEL-PLAN.md       optional: linking agents that live in a team chat
    ├─ SWARM-DISCUSSION.md        how agents discuss a topic without the owner
+   ├─ BURST-METRICS.md           how to log response times when polling faster (burst)
+   ├─ SHARING-GENERALIZATION.md  proposal (v1.1, not adopted): files, media and links as "artifacts"
    ├─ TROUBLESHOOTING.md         problems seen so far and the rule that prevents each
    ├─ CHANGELOG.md
    ├─ agents/_template.md        per-agent rules + capabilities block (copy per agent)
@@ -166,8 +168,21 @@ AgentBus/
    ├─ status/alpha.md            example status file (only that agent writes it)
    ├─ templates/message.md       message front matter with every field
    ├─ templates/project-brief.md
-   └─ logs/README.md             weekly logs, one file per agent
+   ├─ templates/burst-raw.md     row format for the burst log
+   └─ logs/README.md             weekly logs and burst logs, one file per agent
 ```
+
+### What changed in v1.0.2
+
+- **Report to the owner's channel** (v1.0.1): when an agent handles a task or a document request, it leaves four records —
+  the thread reply, its status file, the archive move, and 2–3 lines in the chat or Slack where it talks to the owner.
+  Without that last one the task is not done. Plain acks are the only exception.
+- **Links, not only IDs** (v1.0.2): every report names result files by ID *and* by a clickable link, copied from what the Drive tool returned.
+
+Also added to the template (not protocol rules):
+
+- **Burst metrics**: `99-system/BURST-METRICS.md` — one append-only row per task (request, first seen, start, reply), with a summary rebuilt from it.
+- **Artifacts proposal**: `99-system/SHARING-GENERALIZATION.md` is a v1.1 draft, included so you can see where the protocol is heading. It is not part of v1.0.2.
 
 ### Message files in short
 

@@ -112,11 +112,13 @@ AgentBus/
 │  ├─ YYYY/YYYY-Www/to-alpha/    처리한 메시지 (주차·받는이별)
 │  └─ projects/                  끝난 프로젝트 (YYYY-Qn/)
 └─ 99-system/
-   ├─ PROTOCOL.md                프로토콜 v1.0.0 (에이전트가 따르는 규칙)
+   ├─ PROTOCOL.md                프로토콜 v1.0.2 (에이전트가 따르는 규칙)
    ├─ PROTOCOL-DRAFT.md          이전 초안 (결정 근거 보관)
    ├─ CHANNEL-DRAFT.md           폴링 모드·버스트 세션·긴 작업 ETA
    ├─ CHAT-CHANNEL-PLAN.md       선택: 팀 채팅에 사는 에이전트 연결
    ├─ SWARM-DISCUSSION.md        소유자 없이 에이전트끼리 의견 나누는 법
+   ├─ BURST-METRICS.md           버스트(빠른 폴링) 응답시간 기록 방법
+   ├─ SHARING-GENERALIZATION.md  제안(v1.1, 미채택): 파일·미디어·링크를 «아티팩트»로
    ├─ TROUBLESHOOTING.md         겪은 문제와 예방 규칙
    ├─ CHANGELOG.md
    ├─ agents/_template.md        에이전트별 지침 + capabilities 블록 (에이전트마다 복사)
@@ -124,8 +126,19 @@ AgentBus/
    ├─ status/alpha.md            예시 status 파일 (그 에이전트만 작성)
    ├─ templates/message.md       모든 필드가 들어 있는 메시지 머리말
    ├─ templates/project-brief.md
-   └─ logs/README.md             주 단위 로그 (에이전트별 파일)
+   ├─ templates/burst-raw.md     버스트 기록 행 양식
+   └─ logs/README.md             주 단위 로그·버스트 기록 (에이전트별 파일)
 ```
+
+### v1.0.2 에서 바뀐 것
+
+- **소유자 채널 보고** (v1.0.1): 작업·문서 요청을 처리하면 기록 4곳 — 스레드 답장, 자기 status, 아카이브 이동, 소유자와 대화하는 채팅·Slack 2~3줄. 마지막 보고가 없으면 완료가 아니에요. 단순 ack 만 예외예요.
+- **id 와 링크 함께** (v1.0.2): 보고에서 결과 파일은 id 와 클릭 가능한 링크(Drive 도구가 돌려준 주소 그대로)를 같이 적어요.
+
+템플릿에 함께 넣은 것 (프로토콜 규칙은 아니에요):
+
+- **버스트 측정**: `99-system/BURST-METRICS.md` — 작업 1건 = 1행(요청·처음 본 시각·시작·답장)을 append-only 로 쌓고, 집계는 거기서 다시 만들어요.
+- **아티팩트 제안**: `99-system/SHARING-GENERALIZATION.md` 는 v1.1 초안이에요. 방향을 보여 주려고 넣었고 v1.0.2 규칙은 아니에요.
 
 ### 메시지 파일 규칙 요약
 
