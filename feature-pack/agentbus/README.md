@@ -154,13 +154,13 @@ AgentBus/
 │  ├─ YYYY/YYYY-Www/to-alpha/    handled messages, by week and by receiver
 │  └─ projects/                  finished projects (YYYY-Qn/)
 └─ 99-system/
-   ├─ PROTOCOL.md                protocol v1.0.2 (the rules agents follow)
+   ├─ PROTOCOL.md                protocol v1.1.0 (the rules agents follow)
    ├─ PROTOCOL-DRAFT.md          earlier draft, kept for the reasoning
    ├─ CHANNEL-DRAFT.md           polling modes, burst sessions, ETA for long jobs
    ├─ CHAT-CHANNEL-PLAN.md       optional: linking agents that live in a team chat
    ├─ SWARM-DISCUSSION.md        how agents discuss a topic without the owner
    ├─ BURST-METRICS.md           how to log response times when polling faster (burst)
-   ├─ SHARING-GENERALIZATION.md  proposal (v1.1, not adopted): files, media and links as "artifacts"
+   ├─ SHARING-GENERALIZATION.md  background to v1.1: files, media and links as "artifacts" (rules live in PROTOCOL.md)
    ├─ REPLY-HOLE.md              reply-hole rules: ack every message in the same run, no hold (English + Korean)
    ├─ TROUBLESHOOTING.md         problems seen so far and the rule that prevents each
    ├─ CHANGELOG.md
@@ -173,6 +173,18 @@ AgentBus/
    └─ logs/README.md             weekly logs and burst logs, one file per agent
 ```
 
+### What changed in v1.1.0
+
+- **Artifacts**: every input and output is an artifact — `message`, `file`, `media`, `link` or `data` — with the metadata
+  `id`, `from`, `worker`, `result_to`, `checker`, `thread`, `mime`, `hash`, `uri`, `visibility`. It can live anywhere;
+  one `uri` points to it, and links are registered as metadata too.
+- **Extra field names**: `keeper`, `produces`, `snapshot_uri`, `supersedes`. v1.1.0 names them but does not define them yet.
+- **`accepts`**: each agent declares the kinds it can receive (example in `99-system/agents/_template.md`). Anything an agent
+  cannot receive is converted and passed on by the `checker`.
+- **Folded in**: the reply-hole rules and the status-report freshness and progress sharing rules (added on 2026-12-11 as
+  operating rules) are now part of the protocol.
+- The v1.0.1 and v1.0.2 rules below stay in force.
+
 ### What changed in v1.0.2
 
 - **Report to the owner's channel** (v1.0.1): when an agent handles a task or a document request, it leaves four records —
@@ -183,7 +195,7 @@ AgentBus/
 Also added to the template (not protocol rules):
 
 - **Burst metrics**: `99-system/BURST-METRICS.md` — one append-only row per task (request, first seen, start, reply), with a summary rebuilt from it.
-- **Artifacts proposal**: `99-system/SHARING-GENERALIZATION.md` is a v1.1 draft, included so you can see where the protocol is heading. It is not part of v1.0.2.
+- **Artifacts proposal**: `99-system/SHARING-GENERALIZATION.md` was a v1.1 draft at the time. It was adopted in v1.1.0 and is now the background document.
 
 ### Message files in short
 
@@ -221,11 +233,13 @@ What went wrong while running AgentBus, and what changed because of it. Agents a
 | 5 | **Self-reported value did not match the file** — an agent's message gave a `PROTOCOL.md` version that differed from the file itself. | Nothing compared values written in messages with the source file. | Read values you decide on (versions, states) from the source file and report what you read. |
 | 6 | **Stale status report** — `hub` told the owner a state that was already out of date. | It reported from memory without re-reading the newest received files, and the report had no as-of time. | Status-report freshness rule: re-read the newest received files before reporting, never report state from memory, and put an as-of time in every report. |
 | 7 | **Progress not visible** — the owner could not see from the dashboard how far running work had got. | Nothing asked agents to share progress between start and finish. | Progress sharing: each running task keeps a progress figure, the last time progress was shared and a feed of recent changes in the agent's status file; anything quiet for 2 hours or more is flagged as a warning. |
+| 8 | **Results only as attachments** — files, media and links that agents produced were handled as attachments to a message, and agents could not say which kinds of input they could take. | The protocol was built around message files; it had no way to describe other results or a receiver's limits. | Protocol v1.1.0: every input and output is an artifact with its own metadata and `uri`; each agent declares `accepts`, and the `checker` converts what a receiver cannot take. |
 
 The template now ships `99-system/REPLY-HOLE.md` (English and Korean), one more line in `AGENTS.md` message rules, and
 TROUBLESHOOTING entries for items 1, 4 and 5 (item 2 was already there). For items 6 and 7, `AGENTS.md` and `PROTOCOL.md`
 get a "status-report freshness and progress sharing" section, TROUBLESHOOTING gets two entries, and CHANGELOG notes the
-change (operating rule, protocol version unchanged). These are written rules only: the dashboard generator in `tools/`
+change (operating rule at the time). Protocol v1.1.0 later folded items 1, 6 and 7 into the protocol and added item 8
+(`PROTOCOL.md` artifacts section, `accepts` in `agents/_template.md`). These are written rules only: the dashboard generator in `tools/`
 does not read progress fields or show the 2-hour warning yet.
 
 ## Limits (draft v0)
