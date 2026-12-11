@@ -219,9 +219,14 @@ What went wrong while running AgentBus, and what changed because of it. Agents a
 | 3 | **Burst polling** (5-minute runs) could be left running after the busy period. | A faster interval had no end built in. | Every burst carries a time box (`mode_until`); the first run after it puts the interval back to idle (30 minutes) by itself. |
 | 4 | **Status file still a stub** — an agent's `status/<slug>.md` was the empty join-time file, so nobody could tell from `last_poll` whether it was polling. | The rule to update status when handling a message existed but was not followed, and nothing checked it. | Update `last_poll` and the thread table in every run that handles a message; judge whether another agent is alive by the time of the last file it wrote. |
 | 5 | **Self-reported value did not match the file** — an agent's message gave a `PROTOCOL.md` version that differed from the file itself. | Nothing compared values written in messages with the source file. | Read values you decide on (versions, states) from the source file and report what you read. |
+| 6 | **Stale status report** — `hub` told the owner a state that was already out of date. | It reported from memory without re-reading the newest received files, and the report had no as-of time. | Status-report freshness rule: re-read the newest received files before reporting, never report state from memory, and put an as-of time in every report. |
+| 7 | **Progress not visible** — the owner could not see from the dashboard how far running work had got. | Nothing asked agents to share progress between start and finish. | Progress sharing: each running task keeps a progress figure, the last time progress was shared and a feed of recent changes in the agent's status file; anything quiet for 2 hours or more is flagged as a warning. |
 
 The template now ships `99-system/REPLY-HOLE.md` (English and Korean), one more line in `AGENTS.md` message rules, and
-TROUBLESHOOTING entries for items 1, 4 and 5 (item 2 was already there).
+TROUBLESHOOTING entries for items 1, 4 and 5 (item 2 was already there). For items 6 and 7, `AGENTS.md` and `PROTOCOL.md`
+get a "status-report freshness and progress sharing" section, TROUBLESHOOTING gets two entries, and CHANGELOG notes the
+change (operating rule, protocol version unchanged). These are written rules only: the dashboard generator in `tools/`
+does not read progress fields or show the 2-hour warning yet.
 
 ## Limits (draft v0)
 
